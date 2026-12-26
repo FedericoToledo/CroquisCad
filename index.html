@@ -163,13 +163,15 @@ const library={
  Puerta:[80,80],'Puerta doble':[160,80],Ventana:[120,15],Columna:[30,30],Auto:[173,414.5],Moto:[70.2,189.8],'Mesa de pool':[125,220],Horno:[60,57],'Bacha de cocina':[52,32],Heladera:[70,75.5],Lavarropas:[59.5,60.8],PC:[54.2,40],'Cama 1 plaza':[80,190],'Cama 2 plazas':[140,190],Mesada:[180,60],'Sofá':[180,90],TV:[123.2,22.4],Inodoro:[39,64.9],Bidé:[35.2,49.6],Lavatorio:[60,45],Ducha:[90,90],Escalera:[90,280]
 }
 const side=$('clearAll').parentElement
-side.insertAdjacentHTML('afterbegin','<div id="props" hidden><b id="title"></b><br><label>Ancho cm<br><input id="widthCm" type="number" min="1"></label><label>Largo cm<br><input id="lengthCm" type="number" min="1"></label><label id="stepLabel">Escalones<br><input type="number" id="steps" min="1" max="100"></label><br><button id="rotate">↻ 90°</button>  <button id="removeObj">Quitar</button></div><h4>OBJETOS</h4><div id="catalog"></div><hr>')
+side.insertAdjacentHTML('afterbegin','<div id="props" hidden><b id="title"></b><br><label>Ancho cm<br><input id="widthCm" type="number" min="1"></label><label>Largo cm<br><input id="lengthCm" type="number" min="1"></label><label id="stepLabel">Escalones<br><input type="number" id="steps" min="1" max="100"></label><br><button id="rotate">↻ 90°</button>  <button id="hinge" hidden>↔ Cambiar bisagra</button> <button id="swing" hidden>↕ Invertir apertura</button> <button id="removeObj">Quitar</button></div><h4>OBJETOS</h4><div id="catalog"></div><hr>')
 let chosen=null
 const originalGeometry=geometry,originalSelect=select,originalDraw=draw
 function symbol(o,line){
  const {x,y,type,angle=0}=o
  const w=o.u-x,h=o.v-y
  function pointAt(a,b){
+ if(type==='Puerta'&&o.flipHinge)a=1-a
+ if((type==='Puerta'||type==='Puerta doble')&&o.flipSwing)b=1-b
  switch(angle){
  case 90:return [x+w*(1-b),y+h*a]
  case 180:return [x+w*(1-a),y+h*(1-b)]
@@ -261,7 +263,17 @@ draw=()=>{
  ctx.strokeRect(ox+chosen.x*z-3,oy+chosen.y*z-3,(chosen.u-chosen.x)*z+6,(chosen.v-chosen.y)*z+6);ctx.restore()
  }
 }
+function flipDoor(property){
+ if(!chosen)return
+ chosen[property]=!chosen[property]
+ s.future=[]
+ inspect(chosen)
+}
+$('hinge').onclick=()=>flipDoor('flipHinge')
+$('swing').onclick=()=>flipDoor('flipSwing')
 function inspect(o){
+ $('hinge').hidden=o?.type!=='Puerta'
+ $('swing').hidden=!['Puerta','Puerta doble'].includes(o?.type)
  chosen=o;$('props').hidden=!o
  if(o){
  $('title').textContent=o.type+' · '+(o.angle||0)+'°'
@@ -736,6 +748,7 @@ $('sheetButton').onclick=()=>{
 }
 </script>
 <script>load(0)</script>
+
 
 
 
