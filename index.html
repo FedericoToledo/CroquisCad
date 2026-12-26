@@ -10,14 +10,7 @@
 <script>
 const $=id=>document.getElementById(id), canvas=$('view'), ctx=canvas.getContext('2d')
 const stage=(src,k,items=[])=>({src,k,items,future:[],alpha:48})
-const sample=[]
-function add(type,x,y,u,v,label=''){sample.push({type,x,y,u,v,label})}
-for(const row of [[473,120,1207,120],[473,120,473,481],[473,481,883,481],[928,477,1208,477],[1207,120,1207,477],[473,224,618,224],[518,121,518,224],[581,121,581,181],[582,203,582,224],[618,224,618,264],[618,286,618,342],[616,375,616,481],[1016,291,1207,291],[1018,338,1023,477]])add('Muro',...row)
-for(const row of [[473,302,618,302],[473,346,618,346],[645,386,645,481],[617,386,645,386],[694,412,725,412],[725,412,725,478],[694,412,694,478],[1054,477,1054,294]])add('Línea',...row)
-add('Escalera',581,120,619,177)
-add('Escalera',619,120,654,154)
-for(const [x,y,t] of [[495,174,'DUCHA'],[548,174,'BAÑO'],[543,264,'LAVADERO'],[545,326,'ROPERO'],[546,406,'HABITACIÓN 1'],[669,440,'COCINA'],[1100,205,'TALLER'],[1119,401,'AUTO'],[835,333,'MESA'],[904,505,'ENTRADA'],[800,566,'CALLE']])add('Texto',x,y,x,y,t)
-let stages=[stage('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221600%22%20height%3D%22721%22%3E%3Crect%20width%3D%221600%22%20height%3D%22721%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E',18000/734,sample),null],index=0,s,img,z,ox,oy,start,hover,pan,tool
+let stages=[stage('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221600%22%20height%3D%22721%22%3E%3Crect%20width%3D%221600%22%20height%3D%22721%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E',null),null],index=0,s,img,z,ox,oy,start,hover,pan,tool
 function select(name){
  tool=name;start=null
  for(const btn of $('palette').children)btn.classList.toggle('active',btn.textContent===name)
@@ -283,7 +276,7 @@ function inspect(o){
 select=name=>{
  inspect(null);originalSelect(name)
  for(const btn of $('catalog').children)btn.classList.toggle('active',btn.textContent===name)
- if(name==='Cota'&&!s.k)hint.textContent='Primera cota: marcá una distancia conocida e ingresá su medida en metros.';else if(name==='Editar objeto')$('hint').textContent='Arrastrá el objeto o usá las flechas para moverlo.'
+ if(name==='Cota'&&!s.k)hint.textContent='Abrí una imagen y marcá una distancia conocida con la primera cota.';else if(name==='Editar objeto')$('hint').textContent='Arrastrá el objeto o usá las flechas para moverlo.'
  else if(Object.hasOwn(library,name))$('hint').textContent='Marcá el centro para colocar el objeto. Luego ajustá sus medidas.'
 }
 const edit=document.createElement('button')
