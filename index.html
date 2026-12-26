@@ -160,7 +160,7 @@ main{grid-template-columns:152px minmax(0,1fr) 266px}section{min-width:0}#view{f
 </style>
 <script>
 const library={
- Puerta:[80,80],'Puerta doble':[160,80],Ventana:[120,15],Columna:[30,30],Auto:[173,414.5],Moto:[70.2,189.8],'Mesa con sillas':[250,180],'Mesa de pool':[125,220],Horno:[60,57],'Bacha de cocina':[52,32],Heladera:[70,75.5],Lavarropas:[59.5,60.8],PC:[54.2,40],'Cama 1 plaza':[80,190],'Cama 2 plazas':[140,190],Mesada:[180,60],'Sofá':[180,90],TV:[123.2,22.4],Inodoro:[39,64.9],Bidé:[35.2,49.6],Lavatorio:[60,45],Ducha:[90,90],Escalera:[90,280]
+ Puerta:[80,80],'Puerta doble':[160,80],Ventana:[120,15],Columna:[30,30],Auto:[173,414.5],Moto:[70.2,189.8],'Mesa con sillas':[250,180],'Mesa de pool':[125,220],Horno:[60,57],'Bacha de cocina':[52,32],Heladera:[70,75.5],Lavarropas:[59.5,60.8],PC:[54.2,40],'Cama 1 plaza':[80,190],'Cama 2 plazas':[140,190],Mesada:[180,60],'Sofá':[180,90],TV:[123.2,22.4],Inodoro:[39,64.9],Bidé:[35.2,49.6],Lavatorio:[60,45],Bañera:[170,70],Jacuzzi:[150,150],Alacena:[80,35],Ducha:[90,90],Escalera:[90,280]
 }
 const side=$('clearAll').parentElement
 side.insertAdjacentHTML('afterbegin','<div id="props" hidden><b id="title"></b><br><label>Ancho cm<br><input id="widthCm" type="number" min="1"></label><label>Largo cm<br><input id="lengthCm" type="number" min="1"></label><label id="stepLabel">Escalones<br><input type="number" id="steps" min="1" max="100"></label><br><button id="rotate">↻ 90°</button>  <button id="hinge" hidden>↔ Cambiar bisagra</button> <button id="swing" hidden>↕ Invertir apertura</button> <button id="removeObj">Quitar</button></div><h4>OBJETOS</h4><div id="catalog"></div><hr>')
@@ -263,6 +263,44 @@ function symbol(o,line){
  box(.03,0,.97,.24);oval(.5,.61,.44,.39);oval(.5,.61,.31,.28)
  if(type==='Bidé')oval(.5,.45,.05,.035)
  break
+ case 'Bañera':
+ case 'Jacuzzi':{
+ box(0,0,1,1)
+ if(type==='Bañera'){
+ const rim=[]
+ for(const [cx,cy,startAngle] of [[.84,.28,-90],[.84,.72,0],[.16,.72,90],[.16,.28,180]]){
+ for(let i=0;i<=8;i++){
+ const theta=(startAngle+i*90/8)*Math.PI/180
+ rim.push(cx+.1*Math.cos(theta),cy+.17*Math.sin(theta))
+ }
+ }
+ path(...rim,...rim.slice(0,2))
+ oval(.84,.5,.014,.033)
+ path(.94,.46,.99,.46,.99,.54,.94,.54)
+ }else{
+ oval(.5,.5,.45,.45)
+ oval(.5,.5,.35,.35)
+ oval(.5,.5,.022,.022)
+ for(let i=0;i<8;i++){
+ const theta=i*Math.PI/4
+ oval(.5+.4*Math.cos(theta),.5+.4*Math.sin(theta),.018,.018)
+ }
+ }
+ break
+ }
+ case 'Alacena':{
+ function dashed(a,b,c,d,count){
+ for(let i=0;i<count;i++){
+ const from=i/count,to=(i+.67)/count
+ path(a+(c-a)*from,b+(d-b)*from,a+(c-a)*to,b+(d-b)*to)
+ }
+ }
+ for(const y of [0,1])dashed(0,y,1,y,12)
+ for(const x of [0,.5,1])dashed(x,0,x,1,5)
+ path(.42,.84,.48,.84)
+ path(.52,.84,.58,.84)
+ break
+ }
  case 'Ducha':box(0,0,1,1);oval(.5,.5,.05,.05)
  for(const a of [0,1])for(const b of [0,1])path(a,b,.5,.5)
  break
@@ -766,6 +804,7 @@ $('sheetButton').onclick=()=>{
 }
 </script>
 <script>load(0)</script>
+
 
 
 
