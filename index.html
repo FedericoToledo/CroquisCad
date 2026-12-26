@@ -160,7 +160,7 @@ main{grid-template-columns:152px minmax(0,1fr) 266px}section{min-width:0}#view{f
 </style>
 <script>
 const library={
- Puerta:[80,80],'Puerta doble':[160,80],Ventana:[120,15],Columna:[30,30],Auto:[173,414.5],Moto:[70.2,189.8],'Mesa de pool':[125,220],Horno:[60,57],'Bacha de cocina':[52,32],Heladera:[70,75.5],Lavarropas:[59.5,60.8],PC:[54.2,40],'Cama 1 plaza':[80,190],'Cama 2 plazas':[140,190],Mesada:[180,60],'Sofá':[180,90],TV:[123.2,22.4],Inodoro:[39,64.9],Bidé:[35.2,49.6],Lavatorio:[60,45],Ducha:[90,90],Escalera:[90,280]
+ Puerta:[80,80],'Puerta doble':[160,80],Ventana:[120,15],Columna:[30,30],Auto:[173,414.5],Moto:[70.2,189.8],'Mesa con sillas':[250,180],'Mesa de pool':[125,220],Horno:[60,57],'Bacha de cocina':[52,32],Heladera:[70,75.5],Lavarropas:[59.5,60.8],PC:[54.2,40],'Cama 1 plaza':[80,190],'Cama 2 plazas':[140,190],Mesada:[180,60],'Sofá':[180,90],TV:[123.2,22.4],Inodoro:[39,64.9],Bidé:[35.2,49.6],Lavatorio:[60,45],Ducha:[90,90],Escalera:[90,280]
 }
 const side=$('clearAll').parentElement
 side.insertAdjacentHTML('afterbegin','<div id="props" hidden><b id="title"></b><br><label>Ancho cm<br><input id="widthCm" type="number" min="1"></label><label>Largo cm<br><input id="lengthCm" type="number" min="1"></label><label id="stepLabel">Escalones<br><input type="number" id="steps" min="1" max="100"></label><br><button id="rotate">↻ 90°</button>  <button id="hinge" hidden>↔ Cambiar bisagra</button> <button id="swing" hidden>↕ Invertir apertura</button> <button id="removeObj">Quitar</button></div><h4>OBJETOS</h4><div id="catalog"></div><hr>')
@@ -220,6 +220,24 @@ function symbol(o,line){
  for(const b of [.14,.86])oval(.5,b,.08,.14)
  oval(.5,.39,.21,.15);oval(.5,.66,.16,.16)
  path(0,.23,.25,.23,.5,.29,.75,.23,1,.23);box(.21,.44,.79,.56);break
+ case 'Mesa con sillas':{
+ // Mesa de 160 x 90 cm y seis sillas de 44 x 45 cm, dos por lado largo.
+ function outline(x1,y1,x2,y2){
+ box(x1/250,y1/180,x2/250,y2/180)
+ }
+ outline(45,45,205,135)
+ for(const center of [85,165]){
+ outline(center-22,0,center+22,45)
+ outline(center-22,135,center+22,180)
+ outline(center-22,0,center+22,5)
+ outline(center-22,175,center+22,180)
+ }
+ outline(0,68,45,112)
+ outline(205,68,250,112)
+ outline(0,68,5,112)
+ outline(245,68,250,112)
+ break
+ }
  case 'Mesa de pool':
  box(0,0,1,1);box(.06,.03,.94,.97)
  for(const a of [.06,.94])for(const b of [.03,.5,.97])oval(a,b,.04,.02)
@@ -402,7 +420,7 @@ for(const btn of $('catalog').children){
  if(['Columna','Ventana','Escalera'].includes(name))continue
  const size=document.createElement('div')
  size.style.cssText='font-size:11px;color:#597084'
- size.textContent=library[name].join(' × ')+' cm'
+ if(name==='Mesa con sillas')btn.title='Mesa 160 × 90 cm · 6 sillas · Medidas totales con sillas';size.textContent=library[name].join(' × ')+' cm'
  btn.append(size)
  btn.onclick=()=>select(name)
 }
@@ -748,6 +766,7 @@ $('sheetButton').onclick=()=>{
 }
 </script>
 <script>load(0)</script>
+
 
 
 
