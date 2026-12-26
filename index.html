@@ -5,7 +5,7 @@
 <header><strong><b>◩</b> CroquisCad</strong><span>Plano en imagen</span><button id="download">Descargar PNG</button><button id="sheetButton">Lámina y DXF</button></header>
 <main><aside><h4>HERRAMIENTAS</h4><div id="palette"></div><hr><button id="undo">↶ Deshacer</button><button id="redo">↷ Rehacer</button></aside>
 <section><nav><button id="upload">＋ Abrir imagen</button><input hidden type="file" id="file" accept="image/*"><button id="fit">Encuadrar</button><button id="minus">−</button><span id="zoom"></span><button id="plus">+</button><span id="info"></span></nav><canvas id="view"></canvas></section>
-<aside><h4>CAPAS</h4><label><input type="checkbox" checked id="lines"> Dibujo</label><label><input type="checkbox" checked id="base"> <span id="source"></span></label>Opacidad <output id="percent"></output><input id="opacity" type="range" value="48"><hr><h4>PRECISIÓN</h4><label><input type="checkbox" id="ortho" checked> Ortogonal</label><button id="scale">Calibrar distancia</button><p id="metric"></p><hr><h4>PROYECTO</h4><button id="save">Guardar proyecto</button><button id="open">Abrir proyecto</button><input type="file" hidden id="json" accept=".json"><button id="clearAll">Vaciar dibujo</button><p>Rueda para ampliar. Arrastrá con el botón central para mover. Esc cancela el trazo.</p></aside></main>
+<aside><h4>CAPAS</h4><label><input type="checkbox" checked id="lines"> Dibujo</label><label><input type="checkbox" checked id="base"> <span id="source"></span></label>Opacidad <output id="percent"></output><input id="opacity" type="range" value="48"><hr><h4>PRECISIÓN</h4><label><input type="checkbox" id="ortho" checked> Ortogonal</label><button id="scale">Calibrar distancia</button><p id="metric"></p><hr><h4>PROYECTO</h4><button id="save">Guardar proyecto (.croquiscad)</button><button id="open">Abrir proyecto</button><input type="file" hidden id="json" accept=".croquiscad,.json"><button id="clearAll">Vaciar dibujo</button><p>Rueda para ampliar. Arrastrá con el botón central para mover. Esc cancela el trazo.</p></aside></main>
 <footer><b id="mode"></b><span id="hint"></span></footer>
 <script>
 const $=id=>document.getElementById(id), canvas=$('view'), ctx=canvas.getContext('2d')
@@ -127,15 +127,46 @@ function save(name,url){
 }
 
 $('download').onclick=()=>save('planta.png',png())
-$('save').onclick=()=>save('CroquisCad.json',URL.createObjectURL(new Blob([JSON.stringify(stages)])))
+function projectFile(){
+ const data={format:'CroquisCad',version:1,stages,index,view:{z,ox,oy,base:$('base').checked,lines:$('lines').checked}}
+ return new Blob([JSON.stringify(data)],{type:'application/json'})
+}
+$('save').onclick=()=>{
+ const name=prompt('Nombre del proyecto',s.paper?.project||'Mi plano')?.trim()
+ if(!name)return
+ const url=URL.createObjectURL(projectFile())
+ save(name.replace(/\.croquiscad$/i,'').replace(/[\\/:*?"<>|]/g,'-')+'.croquiscad',url)
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
 $('open').onclick=()=>$('json').click()
 $('json').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
  try{
- const project=JSON.parse(await e.target.files[0].text())
- if(!project[0]?.items||!project[0].src)throw Error()
- stages=project;load(project[1]?.items?.length&&confirm('Este proyecto anterior tiene dos dibujos. ¿Abrir el calcado CAD? Cancelar abre el plano en imagen.')?1:0)
- }catch{alert('Proyecto inválido')}
- e.target.value=''
+ const data=JSON.parse(await file.text())
+ const legacy=Array.isArray(data)
+ if(!legacy&&(data.format!=='CroquisCad'||data.version!==1))throw Error()
+ const project=legacy?data:data.stages
+ const active=legacy?(project[1]?.items?.length&&confirm('¿Abrir el calcado CAD anterior? Cancelar abre el plano en imagen.')?1:0):data.index
+ const plan=project[active]
+ if(![0,1].includes(active)||!Array.isArray(plan.items)||!plan.src.startsWith('data:image/'))throw Error()
+ const probe=new Image()
+ probe.src=plan.src
+ await probe.decode()
+ if(s.items.length&&!confirm('¿Reemplazar el dibujo actual por el proyecto guardado?'))return
+ stages=project
+ load(active)
+ const image=img
+ await image.decode()
+ if(img!==image)return
+ const view=data.view
+ if(view&&view.z>0&&[view.z,view.ox,view.oy].every(Number.isFinite)){
+ z=view.z;ox=view.ox;oy=view.oy
+ $('base').checked=view.base;$('lines').checked=view.lines
+ draw()
+ }
+ }catch{alert('No se pudo abrir el proyecto. Elegí un archivo .croquiscad o un JSON anterior.')}
+ finally{e.target.value=''}
 }
 $('upload').onclick=()=>$('file').click()
 $('file').onchange=e=>{
@@ -615,7 +646,7 @@ canvas.onpointermove=e=>{
 const fields=[
  ['paper','Formato',['A4 vertical','A3 horizontal']],
  ['turn','Giro del plano',['0°','90°','180°','270°','Automático']],
- ['ratio','Escala',['Automática','1:10','1:20','1:50','1:100','1:200','1:500','1:1000']],
+ ['ratio','Escala',['Automática','1:10','1:20','1:50','1:100','1:150','1:200','1:500','1:1000']],
  ['north','Norte ° desde arriba del original ↻',''],
  ['date','Fecha',new Date().toLocaleDateString('es-AR')],
  ['project','Proyecto',''],['drawing','Título','Planta baja'],
@@ -674,7 +705,7 @@ function buildSheet(f){
  const needed=degrees%180?fitRatio(height,width):fitRatio(width,height)
  const rotation=degrees*Math.PI/180
  const cos=Math.round(Math.cos(rotation)),sin=Math.round(Math.sin(rotation))
- const scale=Number(f.ratio.split(':')[1])||[10,20,50,100,200,500,1000].find(n=>n>=needed)
+ const scale=Number(f.ratio.split(':')[1])||[10,20,50,100,150,200,500,1000].find(n=>n>=needed)
  if(!scale||scale<needed)throw Error('El dibujo excede la hoja. Elegí una escala de reducción mayor o A3.')
  const factor=s.k/scale
  function projectPoint(x,y){
@@ -804,6 +835,7 @@ $('sheetButton').onclick=()=>{
 }
 </script>
 <script>load(0)</script>
+
 
 
 
