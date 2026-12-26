@@ -5,7 +5,7 @@
 <header><strong><b>◩</b> CroquisCad</strong><span>Plano en imagen</span><button id="download">Descargar PNG</button><button id="sheetButton">Lámina y DXF</button></header>
 <main><aside><h4>HERRAMIENTAS</h4><div id="palette"></div><hr><button id="undo">↶ Deshacer</button><button id="redo">↷ Rehacer</button></aside>
 <section><nav><button id="upload">＋ Abrir imagen</button><input hidden type="file" id="file" accept="image/*"><button id="fit">Encuadrar</button><button id="minus">−</button><span id="zoom"></span><button id="plus">+</button><span id="info"></span></nav><canvas id="view"></canvas></section>
-<aside><h4>CAPAS</h4><label><input type="checkbox" checked id="lines"> Dibujo</label><label><input type="checkbox" checked id="base"> <span id="source"></span></label>Opacidad <output id="percent"></output><input id="opacity" type="range" value="48"><hr><h4>PRECISIÓN</h4><label><input type="checkbox" id="ortho" checked> Ortogonal</label><button id="scale">Calibrar distancia</button><p id="metric"></p><hr><h4>PROYECTO</h4><button id="save">Guardar proyecto (.croquiscad)</button><button id="open">Abrir proyecto</button><input type="file" hidden id="json" accept=".croquiscad,.json"><button id="clearAll">Vaciar dibujo</button><p>Rueda para ampliar. Arrastrá con el botón central para mover. Esc cancela el trazo.</p></aside></main>
+<aside><h4>CAPAS</h4><label><input type="checkbox" checked id="lines"> Dibujo</label><label><input type="checkbox" checked id="base"> <span id="source"></span></label>Opacidad <output id="percent"></output><input id="opacity" type="range" value="48"><hr><h4>PRECISIÓN</h4><label><input type="checkbox" id="ortho" checked> Ortogonal</label><button id="scale">Calibrar distancia</button><p id="metric"></p><hr><h4>PROYECTO</h4><button id="save">Guardar proyecto (.CQC)</button><button id="open">Abrir proyecto</button><input type="file" hidden id="json" accept=".CQC,.croquiscad,.json"><button id="clearAll">Vaciar dibujo</button><p>Rueda para ampliar. Arrastrá con el botón central para mover. Esc cancela el trazo.</p></aside></main>
 <footer><b id="mode"></b><span id="hint"></span></footer>
 <script>
 const $=id=>document.getElementById(id), canvas=$('view'), ctx=canvas.getContext('2d')
@@ -135,7 +135,7 @@ $('save').onclick=()=>{
  const name=prompt('Nombre del proyecto',s.paper?.project||'Mi plano')?.trim()
  if(!name)return
  const url=URL.createObjectURL(projectFile())
- save(name.replace(/\.croquiscad$/i,'').replace(/[\\/:*?"<>|]/g,'-')+'.croquiscad',url)
+ save(name.replace(/\.(CQC|croquiscad)$/i,'').replace(/[\\/:*?"<>|]/g,'-')+'.CQC',url)
  setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
 $('open').onclick=()=>$('json').click()
@@ -165,7 +165,7 @@ $('json').onchange=async e=>{
  $('base').checked=view.base;$('lines').checked=view.lines
  draw()
  }
- }catch{alert('No se pudo abrir el proyecto. Elegí un archivo .croquiscad o un JSON anterior.')}
+ }catch{alert('No se pudo abrir el proyecto. Elegí un archivo .CQC, .croquiscad o un JSON anterior.')}
  finally{e.target.value=''}
 }
 $('upload').onclick=()=>$('file').click()
@@ -835,6 +835,7 @@ $('sheetButton').onclick=()=>{
 }
 </script>
 <script>load(0)</script>
+
 
 
 
