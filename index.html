@@ -4,7 +4,7 @@
 </style>
 <header><strong><b>◩</b> CroquisCad</strong><span>Plano en imagen</span><button id="save">Guardar proyecto (.CQC)</button><button id="open">Abrir proyecto</button><button id="download">Descargar PNG</button><button id="sheetButton">Lámina y DXF</button></header>
 <main><aside><h4>HERRAMIENTAS</h4><div id="palette"></div><hr><button id="undo">↶ Deshacer</button><button id="redo">↷ Rehacer</button></aside>
-<section><nav><button id="upload">＋ Abrir imagen</button><input hidden type="file" id="file" accept="image/*"><button id="fit">Encuadrar</button><button id="minus">−</button><span id="zoom"></span><button id="plus">+</button><span id="info"></span></nav><canvas id="view"></canvas></section>
+<section><nav><button id="upload">＋ Abrir imagen</button><input hidden type="file" id="file" accept="image/*"><button id="expand">Expandir lienzo</button><button id="fit">Encuadrar</button><button id="minus">−</button><span id="zoom"></span><button id="plus">+</button><span id="info"></span></nav><canvas id="view"></canvas></section>
 <aside><h4>CAPAS</h4><label><input type="checkbox" checked id="lines"> Dibujo</label><label><input type="checkbox" checked id="base"> <span id="source"></span></label>Opacidad <output id="percent"></output><input id="opacity" type="range" value="48"><hr><h4>PRECISIÓN</h4><label><input type="checkbox" id="ortho" checked> Ortogonal</label><button id="scale">Calibrar distancia</button><p id="metric"></p><hr><input type="file" hidden id="json" accept=".CQC,.croquiscad,.json"><button id="clearAll">Vaciar dibujo</button><p>Rueda para ampliar. Arrastrá con el botón central para mover. Esc cancela el trazo.</p></aside></main>
 <footer><b id="mode"></b><span id="hint"></span></footer>
 <script>
@@ -27,8 +27,11 @@ function load(i){
  img=new Image();img.onload=()=>{fit();select(!s.k?'Cota':'Mover')};img.src=s.src
 }
 function fit(){
- z=Math.min((canvas.width-44)/img.width,(canvas.height-44)/img.height)
- ox=(canvas.width-img.width*z)/2;oy=(canvas.height-img.height*z)/2;draw()
+ const rect=bounds()
+ z=Math.min((canvas.width-44)/rect.width,(canvas.height-44)/rect.height)
+ ox=(canvas.width-rect.width*z)/2-rect.x*z
+ oy=(canvas.height-rect.height*z)/2-rect.y*z
+ draw()
 }
 function geometry(o,line,caption){
  const {x,y,u,v,type,label}=o
@@ -46,8 +49,9 @@ function paint(c,o){
 function draw(){
  if(!img?.naturalWidth)return
  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.save();ctx.translate(ox,oy);ctx.scale(z,z)
- ctx.fillStyle='white';ctx.fillRect(0,0,img.width,img.height)
- ctx.beginPath();ctx.rect(0,0,img.width,img.height);ctx.clip()
+ const rect=bounds()
+ ctx.fillStyle='white';ctx.fillRect(rect.x,rect.y,rect.width,rect.height)
+ ctx.beginPath();ctx.rect(rect.x,rect.y,rect.width,rect.height);ctx.clip()
  ctx.globalAlpha=s.alpha/100;if($('base').checked)ctx.drawImage(img,0,0)
  ctx.globalAlpha=1;ctx.fillStyle=ctx.strokeStyle='#111820'
  if($('lines').checked)layoutDimensions(s.items).forEach(o=>paint(ctx,o))
@@ -78,7 +82,8 @@ canvas.onpointerup=canvas.onpointercancel=()=>pan=null
 canvas.onpointerdown=e=>{
  if(tool==='Mover'||e.button===1){pan={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return}
  const p=point(e)
- if(p.x<0||p.y<0||p.x>img.width||p.y>img.height)return
+ const rect=bounds()
+ if(p.x<rect.x||p.y<rect.y||p.x>rect.x+rect.width||p.y>rect.y+rect.height)return
  if(tool==='Borrar'){
  const hit=layoutDimensions(s.items).findLastIndex(o=>{
  let found=false
@@ -118,8 +123,12 @@ $('redo').onclick=()=>{s.items.push(s.future.pop());draw()}
 $('clearAll').onclick=()=>{if(confirm('¿Vaciar los trazos del plano?')){s.items=[];s.future=[];select('Mover')}}
 onkeydown=e=>{if(e.key==='Escape')select(tool)}
 function png(){
- const c=document.createElement('canvas');c.width=img.width*3;c.height=img.height*3
- const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.scale(3,3);g.fillStyle='black'
+ const rect=bounds()
+ const c=document.createElement('canvas')
+ const resolution=Math.min(3,16384/rect.width,16384/rect.height,Math.sqrt(32000000/rect.width/rect.height))
+ c.width=Math.ceil(rect.width*resolution)
+ c.height=Math.ceil(rect.height*resolution)
+ const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.scale(resolution,resolution);g.translate(-rect.x,-rect.y);g.fillStyle='black'
  layoutDimensions(s.items).forEach(o=>paint(g,o));return c.toDataURL()
 }
 function save(name,url){
@@ -834,7 +843,68 @@ $('sheetButton').onclick=()=>{
  previewPaper()
 }
 </script>
-<script>load(0)</script>
+<style>
+#expandDialog{border:0;border-radius:12px;color:#233447;width:370px;padding:22px}
+#expandDialog::backdrop{background:#12253888}
+#expansion{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#expansion label{margin:0}
+#expansion input{display:block;width:100%;padding:8px;margin-top:4px}
+#expansion output{grid-column:1/-1;color:#00786d}
+nav{overflow-x:auto;white-space:nowrap}
+</style>
+<dialog id="expandDialog">
+<h3>Expandir lienzo</h3>
+<p id="currentSize"></p>
+<form id="expansion">
+<label>Izquierda<input name="left" type="number" min="0" step="any" required></label>
+<label>Derecha<input name="right" type="number" min="0" step="any" required></label>
+<label>Arriba<input name="top" type="number" min="0" step="any" required></label>
+<label>Abajo<input name="bottom" type="number" min="0" step="any" required></label>
+<output id="newSize"></output>
+<button type="button" id="cancelExpand">Cancelar</button><button class="active" id="applyExpand">Expandir</button>
+</form></dialog>
+<script>
+function bounds(){
+ return s.bounds||{x:0,y:0,width:img.width,height:img.height}
+}
+function describeSize(rect){
+ const unit=s.k?s.k/10:1
+ const format=n=>(n*unit).toLocaleString('es-AR',{maximumFractionDigits:2})
+ return format(rect.width)+' × '+format(rect.height)+(s.k?' cm':' px')
+}
+function expandedBounds(){
+ const current=bounds()
+ const values=new FormData($('expansion'))
+ const pixels=name=>Number(values.get(name))*(s.k?10/s.k:1)
+ return {
+ x:current.x-pixels('left'),y:current.y-pixels('top'),
+ width:current.width+pixels('left')+pixels('right'),
+ height:current.height+pixels('top')+pixels('bottom')
+ }
+}
+function showExpansion(){
+ const rect=expandedBounds()
+ const valid=rect.width>bounds().width||rect.height>bounds().height
+ $('applyExpand').disabled=!valid
+ $('newSize').textContent=valid?'Nuevo tamaño · '+describeSize(rect):'Ingresá un margen positivo.'
+}
+$('expand').onclick=()=>{
+ if(!img?.naturalWidth)return
+ $('currentSize').textContent='Actual · '+describeSize(bounds())+'. Agregá espacio en '+(s.k?'centímetros.':'píxeles.')
+ for(const input of $('expansion').querySelectorAll('input'))input.value=s.k?100:400
+ showExpansion()
+ $('expandDialog').showModal()
+}
+$('expansion').oninput=showExpansion
+$('cancelExpand').onclick=()=>$('expandDialog').close()
+$('expansion').onsubmit=e=>{
+ e.preventDefault()
+ s.bounds=expandedBounds()
+ $('expandDialog').close()
+ fit()
+}
+</script><script>load(0)</script>
+
 
 
 

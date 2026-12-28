@@ -32,6 +32,12 @@ CroquisCad permite calcar a mano sobre una imagen y obtener un plano editable. V
 8. Pulsá **Guardar proyecto (.CQC)** y asigná un nombre como «Casa planta baja rev 01».
 9. Usá **Descargar PNG** para obtener una imagen limpia o **Lámina y DXF** para preparar la hoja, imprimir o descargar el archivo CAD.
 
+### Dibujar desde cero y expandir el lienzo
+
+Sobre el fondo blanco, elegí **Expandir lienzo** junto a **Encuadrar**. Indicá cuánto espacio querés sumar a izquierda, derecha, arriba y abajo. Usá cero en los lados que quieras conservar. Revisá el tamaño resultante y pulsá **Expandir**. La vista se aleja para mostrar el lienzo completo.
+
+Antes de calibrar, los márgenes se ingresan en píxeles. Marcá con **Cota** una referencia y asignale su longitud en metros. A partir de ahí los márgenes se ingresan en centímetros. Por ejemplo, para agregar 3 m a la derecha, ingresá 300 a la derecha y cero en los otros campos. La imagen y los trazos conservan sus posiciones relativas y la escala. Guardá el proyecto .CQC para recuperar los márgenes. El PNG incluye el lienzo ampliado y la lámina se ajusta al contenido dibujado.
+
 ## Pantalla y navegación
 
 | Zona | Controles |
@@ -209,3 +215,4 @@ Antes de entregar, comprobá con una regla un tramo conocido y la barra gráfica
 | La escala elegida no entra | Probá giro automático, A3 o una reducción mayor. Revisá objetos fuera del perímetro. |
 | Falta una herramienta nueva en la web | Guardá primero el proyecto y recargá con Ctrl + F5 en Windows. |
 | El proyecto no abre | Verificá que el archivo sea un proyecto de CroquisCad. Para una foto usá Abrir imagen. Si la descarga quedó incompleta, recuperá la revisión anterior. |
+
